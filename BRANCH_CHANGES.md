@@ -21,6 +21,7 @@
 |---|---|
 | `bridge/codex-cloud-appserver.py` | 桌面应用 stdio JSON-RPC 桥接器：本地应答部分方法，其余转发云端 Codex；处理 `features.*` 布尔化、云端沙箱路径包装/还原、`historyMode` 兼容、`initialTurnsPage` 历史加载；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端 |
 | `bridge/codex-cloud.py` | 可选：TUI 模式云端启动器（本地 WebSocket 代理 + `codex --remote`） |
+| `bridge/codex-cloud.cmd` | TUI 模式启动脚本（调用 `codex-cloud.py`） |
 | `bridge/launcher.cs` | C# stdio 启动器源码（把桌面应用 stdio 转发给 python 脚本） |
 | `bridge/codex-cloud-appserver.exe` | 由 `launcher.cs` 编译的启动器（Windows） |
 | `bridge/requirements.txt` | Python 依赖：`websocket-client` |
