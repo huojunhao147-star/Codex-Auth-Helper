@@ -28,6 +28,7 @@
 | `BRANCH_CHANGES.md` | 本文件，记录分支与改动 |
 | `TUTORIAL.md` | 使用教程：插件与桥接器分开安装，包含 Python 安装、加载扩展、导出 `auth.json`、一键安装桥接器、设置 `CODEX_CLI_PATH`、启动桌面应用及常见问题 |
 | `bridge/install-bridge.bat` | 桥接器一键安装脚本：安装 `websocket-client` 并设置 `CODEX_CLI_PATH` |
+| `bridge/setup.cs` | 桥接器一键安装程序 `codex-cloud-bridge-setup-v1.0.0.exe` 的 C# 源码（解压内置文件到 `%LOCALAPPDATA%\CodexCloudBridge`、安装依赖并设置 `CODEX_CLI_PATH`） |
 | `LICENSE` | MIT 许可证（保留原作者 TY-DESIGN 的版权声明，并注明本分支修改部分） |
 | `.gitignore` | 忽略 `auth.json`、日志、`__pycache__` 等 |
 

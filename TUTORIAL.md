@@ -14,10 +14,11 @@
 
 ## 准备工作
 
-如果不方便使用 Git，可以直接到本仓库的 **Releases** 页面下载两个压缩包，分别安装：
+如果不方便使用 Git，可以直接到本仓库的 **Releases** 页面下载，插件和桥接器分开安装：
 
 - 插件包：`codex-auth-helper-extension-v1.2.0.zip`
-- 桥接器包：`codex-cloud-bridge-v1.0.0.zip`
+- 桥接器一键安装程序（推荐）：`codex-cloud-bridge-setup-v1.0.0.exe`
+- 桥接器压缩包：`codex-cloud-bridge-v1.0.0.zip`
 
 也可以直接下载本仓库 ZIP，解压到固定目录（例如 `C:\Codex-Auth-Helper`），里面自带 `extension` 和 `bridge` 两个文件夹。
 
@@ -71,23 +72,28 @@ python --version
 - 能看到类似 `Python 3.11.x` 就继续下一步。
 - 如果提示“不是内部或外部命令”，去 <https://www.python.org/downloads/windows/> 下载安装 Python，安装第一页一定要勾选 **Add python.exe to PATH**，装完重新打开 cmd 再试。
 
-## 2. 获取桥接器文件
+## 2. 安装桥接器
 
-- **Release 方式**：下载 `codex-cloud-bridge-v1.0.0.zip` 并解压到固定目录，例如 `C:\codex-cloud-bridge`。
-- **源码方式**：使用仓库里的 `bridge` 文件夹，例如 `C:\Codex-Auth-Helper\bridge`。
+### 方式 A：一键安装程序（推荐）
 
-请放在固定目录，不要放在“下载”或桌面后删掉，桌面应用每次启动都会用到。
+下载 `codex-cloud-bridge-setup-v1.0.0.exe`，双击运行即可。安装程序会自动：
 
-## 3. 安装桥接器（一键脚本）
+1. 把桥接器文件解压到 `%LOCALAPPDATA%\CodexCloudBridge`；
+2. 安装 Python 依赖 `websocket-client`；
+3. 设置环境变量 `CODEX_CLI_PATH` 指向解压后的 `codex-cloud-appserver.exe`。
 
-打开桥接器文件夹，双击 **`install-bridge.bat`**。脚本会自动：
+看到“安装完成”后按任意键关闭窗口，然后直接跳到下一步启动 ChatGPT 桌面应用。
 
-1. 安装 Python 依赖 `websocket-client`；
-2. 把环境变量 `CODEX_CLI_PATH` 指向同目录的 `codex-cloud-appserver.exe`。
+> 如果 Windows 提示“已保护你的电脑”，点“更多信息” → “仍要运行”即可（这是未签名 exe 的常规提示）。
 
-看到“安装完成”后关闭窗口即可。
+### 方式 B：压缩包安装
 
-也可以手动在 cmd 里执行（把路径改成实际解压位置）：
+1. 下载 `codex-cloud-bridge-v1.0.0.zip`，解压到固定目录，例如 `C:\codex-cloud-bridge`（不要放在“下载”或桌面后删掉）。
+2. 打开解压后的文件夹，双击 **`install-bridge.bat`**，它会安装 `websocket-client` 并设置 `CODEX_CLI_PATH`。
+
+### 方式 C：手动命令
+
+在 cmd 里执行（把路径改成实际解压位置）：
 
 ```bat
 pip install websocket-client
@@ -98,7 +104,7 @@ setx CODEX_CLI_PATH "C:\codex-cloud-bridge\codex-cloud-appserver.exe"
 - `setx` 设置后**不会立刻在当前窗口生效**，需要关闭并重新打开 ChatGPT 桌面应用；如果还不生效，注销 Windows 再登录一次。
 - 检查是否设置成功：新开一个 cmd，输入 `echo %CODEX_CLI_PATH%`，能打印出上面的路径就对了。
 
-## 4. 启动 ChatGPT 桌面应用
+## 3. 启动 ChatGPT 桌面应用
 
 1. 如果 ChatGPT 桌面应用之前开着，先彻底退出：任务栏右下角托盘图标右键 → 退出；或者任务管理器里结束 `ChatGPT.exe`。
 2. 从开始菜单打开 **ChatGPT**。

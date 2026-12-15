@@ -19,7 +19,7 @@
 
 > 📖 **完整使用说明请看：[TUTORIAL.md 使用教程](TUTORIAL.md)**，插件与桥接器分开安装，从安装 Python 到启动桌面应用每一步都有。
 >
-> 📦 也可以在仓库 **Releases** 页面分别下载插件包 `codex-auth-helper-extension-v1.2.0.zip` 和桥接器包 `codex-cloud-bridge-v1.0.0.zip`。
+> 📦 也可以在仓库 **Releases** 页面分别下载：插件包 `codex-auth-helper-extension-v1.2.0.zip`、桥接器一键安装程序 `codex-cloud-bridge-setup-v1.0.0.exe`（推荐）、桥接器压缩包 `codex-cloud-bridge-v1.0.0.zip`。
 
 - **扩展自动刷新**：`auth.json` 改为 `conflictAction: "overwrite"` 直接覆盖 `Downloads\auth.json`；新增 `alarms`/`storage` 权限，每 5 分钟检查一次，`access_token` 变化时自动重新导出（`extension/manifest.json`、`extension/background.js`、`extension/popup/popup.js`）。
 - **新增本地桥接器 `bridge/`**：`codex-cloud-appserver.py` 作为 ChatGPT 桌面应用的 stdio app-server 替代，转发到云端 Codex 后端；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端，无需重启应用。
