@@ -61,4 +61,4 @@ setx CODEX_CLI_PATH "<仓库路径>\bridge\codex-cloud-appserver.exe"
 
 - 云端 agent 运行在 Linux 沙箱（`/tmp/codex-cloud-agent-.../workspace`），无法读写本机文件或执行本机命令。
 - 网页 `access_token` 有有效期（通常数天），依赖 Chrome 打开时扩展自动刷新；`auth.json` 中的 `refresh_token` 是网页 sessionToken，不能用于 OAuth 刷新。
-- 仅支持 Windows 桌面应用（依赖 MSIX 包与 `CODEX_CLI_PATH` 机制）。
+- 仅支持 Windows 10 / 11（64 位）桌面应用（依赖 MSIX 包与 `CODEX_CLI_PATH` 机制），不支持 macOS / Linux。

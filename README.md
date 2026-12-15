@@ -14,6 +14,8 @@
 ## 🌿 分支 `feat/codex-cloud-bridge`
 
 > 本分支基于原作者 **TY-DESIGN** 的 [Codex-Auth-Helper](https://github.com/zhishile/codex-auth-helper)（MIT License，Copyright (c) 2026 TY-DESIGN）二次开发，原版权声明已保留在 [LICENSE](LICENSE) 中。
+>
+> **适用系统：Windows 10 / 11（64 位）**，不支持 macOS / Linux；需要 Chrome、Python 3.10+ 和 Windows 版 ChatGPT 桌面应用。
 
 当前分支在原始「Codex 认证助手」基础上做了如下扩展（详细改动对比见 [BRANCH_CHANGES.md](BRANCH_CHANGES.md)）：
 

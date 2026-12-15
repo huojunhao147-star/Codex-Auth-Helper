@@ -7,8 +7,8 @@
 
 两部分是分开的：插件可以单独用于导出 `auth.json`；桥接器需要读取插件导出的 `auth.json` 才能工作。
 
-> 适合系统：Windows 10 / 11
-> 需要软件：Chrome 浏览器、Python 3.10 或更高版本、ChatGPT 桌面应用（Microsoft Store 安装，显示名 ChatGPT，包名 `OpenAI.Codex`）
+> **适用系统：Windows 10 / 11（64 位）**，不支持 macOS / Linux。
+> 需要软件：Chrome 浏览器、Python 3.10 或更高版本（64 位）、ChatGPT 桌面应用（Microsoft Store 安装，显示名 ChatGPT，包名 `OpenAI.Codex`）
 
 ---
 
