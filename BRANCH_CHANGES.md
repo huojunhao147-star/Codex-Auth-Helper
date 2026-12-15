@@ -19,9 +19,13 @@
 
 | 文件 | 说明 |
 |---|---|
-| `bridge/codex-cloud-appserver.py` | 桌面应用 stdio JSON-RPC 桥接器：本地应答部分方法，其余转发云端 Codex；处理 `features.*` 布尔化、云端沙箱路径包装/还原、`historyMode` 兼容、`initialTurnsPage` 历史加载；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端 |
-| `bridge/codex-cloud.py` | 可选：TUI 模式云端启动器（本地 WebSocket 代理 + `codex --remote`） |
-| `bridge/codex-cloud.cmd` | TUI 模式启动脚本（调用 `codex-cloud.py`） |
+| `bridge/codex-cloud-appserver.py` | 桌面应用 stdio JSON-RPC 桥接器（Windows / macOS / Linux 通用）：本地应答部分方法，其余转发云端 Codex；处理 `features.*` 布尔化、云端沙箱路径包装/还原、`historyMode` 兼容、`initialTurnsPage` 历史加载；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端；按系统自动设置 User-Agent / `platformFamily` / `platformOs`，macOS 支持 `scutil --proxy` 代理探测 |
+| `bridge/codex-cloud.py` | 可选：TUI 模式云端启动器（本地 WebSocket 代理 + `codex --remote`），Windows / macOS / Linux 通用（POSIX 下直接 `subprocess.call(cmd)` 启动 `codex`，macOS 支持 `scutil --proxy`） |
+| `bridge/codex-cloud.cmd` | TUI 模式启动脚本（Windows，调用 `codex-cloud.py`） |
+| `bridge/codex-cloud-appserver.sh` | macOS / Linux 桥接器启动脚本（把 stdio 转发给 `codex-cloud-appserver.py`） |
+| `bridge/codex-cloud.sh` | macOS / Linux TUI 模式启动脚本（调用 `codex-cloud.py`） |
+| `bridge/install-macos.command` | macOS 一键安装脚本：安装 `websocket-client`，用 `launchctl setenv` + LaunchAgent 设置 `CODEX_CLI_PATH`，并写入 `~/.zshrc` |
+| `bridge/install-linux.sh` | Linux 一键安装脚本：安装 `websocket-client`，写入 `~/.config/environment.d` 与 shell 配置设置 `CODEX_CLI_PATH` |
 | `bridge/launcher.cs` | C# stdio 启动器源码（把桌面应用 stdio 转发给 python 脚本） |
 | `bridge/codex-cloud-appserver.exe` | 由 `launcher.cs` 编译的启动器（Windows） |
 | `bridge/requirements.txt` | Python 依赖：`websocket-client` |
@@ -51,14 +55,17 @@ setx CODEX_CLI_PATH "<仓库路径>\bridge\codex-cloud-appserver.exe"
 
 | 变量 | 作用 |
 |---|---|
-| `CODEX_CLI_PATH` | 桌面应用读取，指向 `bridge\codex-cloud-appserver.exe` |
-| `CODEX_CLOUD_PYTHON` | 启动器使用的 Python（默认 PATH 中 `python.exe`） |
+| `CODEX_CLI_PATH` | 桌面应用读取，指向 `bridge\codex-cloud-appserver.exe`（Windows）或 `bridge\codex-cloud-appserver.sh`（macOS / Linux） |
+| `CODEX_CLOUD_PYTHON` | 启动器使用的 Python（Windows 默认 PATH 中 `python.exe`；macOS / Linux 默认 `python3`） |
 | `CODEX_CLOUD_APPSERVER_SCRIPT` | 启动器使用的桥接脚本路径（默认同目录 `codex-cloud-appserver.py`） |
-| `CODEX_AUTH_JSON` | 指定 `auth.json` 路径（默认 `%USERPROFILE%\Downloads\auth.json`，其次 `%USERPROFILE%\.codex\auth.json`） |
-| `HTTPS_PROXY` / `HTTP_PROXY` | 云端连接代理（未设置时读 Windows 系统代理） |
+| `CODEX_AUTH_JSON` | 指定 `auth.json` 路径（默认 `~/Downloads/auth.json`，其次 `~/.codex/auth.json`；Windows 下 `~` 即 `%USERPROFILE%`） |
+| `HTTPS_PROXY` / `HTTP_PROXY` | 云端连接代理（未设置时读系统代理：Windows 注册表、macOS `scutil`、Linux 环境变量） |
 
 ## 已知限制
 
 - 云端 agent 运行在 Linux 沙箱（`/tmp/codex-cloud-agent-.../workspace`），无法读写本机文件或执行本机命令。
 - 网页 `access_token` 有有效期（通常数天），依赖 Chrome 打开时扩展自动刷新；`auth.json` 中的 `refresh_token` 是网页 sessionToken，不能用于 OAuth 刷新。
-- 仅支持 Windows 10 / 11（64 位）桌面应用（依赖 MSIX 包与 `CODEX_CLI_PATH` 机制），不支持 macOS / Linux。
+- 支持系统：
+  - **Windows 10 / 11（64 位）**：ChatGPT 桌面应用（MSIX 包 `OpenAI.Codex`）+ 可选 TUI。
+  - **macOS（Intel / Apple Silicon）**：ChatGPT 桌面应用（依赖应用读取 `CODEX_CLI_PATH`，安装脚本通过 `launchctl setenv` + LaunchAgent 设置）；若桌面应用版本不读取该变量，使用 `./codex-cloud.sh` 终端 TUI 模式。
+  - **Linux（x86_64）**：无官方 ChatGPT 桌面应用，使用 `./codex-cloud.sh` 终端 TUI 模式（需要已安装 `codex` CLI）。

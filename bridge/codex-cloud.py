@@ -96,6 +96,29 @@ def detect_proxy():
                 return srv, 80
     except Exception:
         pass
+    if sys.platform == "darwin":
+        try:
+            out = subprocess.check_output(["scutil", "--proxy"], stderr=subprocess.DEVNULL).decode("utf-8", "ignore")
+            if "HTTPSEnable : 1" in out or "HTTPEnable : 1" in out:
+                host = None
+                port = None
+                for line in out.splitlines():
+                    parts = line.strip().split(":", 1)
+                    if len(parts) != 2:
+                        continue
+                    k, v = parts[0].strip(), parts[1].strip()
+                    if k == "HTTPSProxy":
+                        host = v
+                    elif k == "HTTPSPort":
+                        port = v
+                    elif k == "HTTPProxy" and not host:
+                        host = v
+                    elif k == "HTTPPort" and not port:
+                        port = v
+                if host and port and port.isdigit():
+                    return host, int(port)
+        except Exception:
+            pass
     return None
 
 
@@ -295,7 +318,10 @@ def main():
     log_path = HERE / "cloud-proxy.log"
     logf = open(log_path, "a", encoding="utf-8")
 
-    codex = shutil.which("codex") or os.path.expandvars(r"%APPDATA%\npm\codex.cmd")
+    if os.name == "nt":
+        codex = shutil.which("codex") or os.path.expandvars(r"%APPDATA%\npm\codex.cmd")
+    else:
+        codex = shutil.which("codex") or shutil.which("codex.js") or "codex"
     cli_version = "0.0.0"
     try:
         pkg = Path(codex).resolve().parent / "node_modules" / "@openai" / "codex" / "package.json"
@@ -330,10 +356,13 @@ def main():
     logf.write("start: %s\n" % " ".join(cmd))
     logf.flush()
 
-    comspec = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
     rc = 1
     try:
-        rc = subprocess.call([comspec, "/c", *cmd], env=env)
+        if os.name == "nt":
+            comspec = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
+            rc = subprocess.call([comspec, "/c", *cmd], env=env)
+        else:
+            rc = subprocess.call(cmd, env=env)
     except KeyboardInterrupt:
         rc = 130
     finally:

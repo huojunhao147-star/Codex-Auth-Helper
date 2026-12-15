@@ -15,13 +15,13 @@
 
 > 本分支基于原作者 **TY-DESIGN** 的 [Codex-Auth-Helper](https://github.com/zhishile/codex-auth-helper)（MIT License，Copyright (c) 2026 TY-DESIGN）二次开发，原版权声明已保留在 [LICENSE](LICENSE) 中。
 >
-> **适用系统：Windows 10 / 11（64 位）**，不支持 macOS / Linux；需要 Chrome、Python 3.10+ 和 Windows 版 ChatGPT 桌面应用。
+> **适用系统：Windows 10 / 11（64 位）、macOS、Linux**（Chrome 插件全平台通用；桥接器 Windows 支持 ChatGPT 桌面应用，macOS 支持桌面应用与 TUI，Linux 使用终端 TUI 模式）；需要 Chrome 与 Python 3.10+。
 
 当前分支在原始「Codex 认证助手」基础上做了如下扩展（详细改动对比见 [BRANCH_CHANGES.md](BRANCH_CHANGES.md)）：
 
 > 📖 **完整使用说明请看：[TUTORIAL.md 使用教程](TUTORIAL.md)**，插件与桥接器分开安装，从安装 Python 到启动桌面应用每一步都有。
 >
-> 📦 也可以在仓库 **Releases** 页面分别下载：插件包 `codex-auth-helper-extension-v1.2.0.zip`、桥接器一键安装程序 `codex-cloud-bridge-setup-v1.0.0.exe`（推荐）、桥接器压缩包 `codex-cloud-bridge-v1.0.0.zip`。
+> 📦 也可以在仓库 **Releases** 页面分别下载：插件包 `codex-auth-helper-extension-v1.2.0.zip`（全平台通用）、Windows 桥接器一键安装程序 `codex-cloud-bridge-setup-v1.0.0.exe`（推荐）、Windows 桥接器压缩包 `codex-cloud-bridge-v1.0.0.zip`、macOS 桥接器压缩包 `codex-cloud-bridge-macos-v1.0.0.zip`、Linux 桥接器压缩包 `codex-cloud-bridge-linux-v1.0.0.zip`。
 
 - **扩展自动刷新**：`auth.json` 改为 `conflictAction: "overwrite"` 直接覆盖 `Downloads\auth.json`；新增 `alarms`/`storage` 权限，每 5 分钟检查一次，`access_token` 变化时自动重新导出（`extension/manifest.json`、`extension/background.js`、`extension/popup/popup.js`）。
 - **新增本地桥接器 `bridge/`**：`codex-cloud-appserver.py` 作为 ChatGPT 桌面应用的 stdio app-server 替代，转发到云端 Codex 后端；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端，无需重启应用。
@@ -30,11 +30,18 @@
 桥接器使用步骤：
 
 ```powershell
+# Windows
 pip install websocket-client
 setx CODEX_CLI_PATH "<仓库路径>\bridge\codex-cloud-appserver.exe"
 ```
 
-然后在 Chrome 加载本分支的 `extension` 目录并登录 `chatgpt.com`，再启动 ChatGPT 桌面应用即可。
+```bash
+# macOS / Linux
+python3 -m pip install --user websocket-client
+export CODEX_CLI_PATH="<仓库路径>/bridge/codex-cloud-appserver.sh"
+```
+
+然后在 Chrome 加载本分支的 `extension` 目录并登录 `chatgpt.com`，再启动 ChatGPT 桌面应用（Linux 使用 `bridge/codex-cloud.sh` 终端 TUI 模式）即可。
 
 ---
 

@@ -13,7 +13,8 @@
 #       使用 auth.json 里的网页 access_token（Authorization: Bearer），经系统代理。
 #     - 归一化云端不支持的参数，过滤 "Under-development features" warning。
 #
-# 由 codex-cloud-appserver.exe（C# 启动器）用 python 启动，stdin/stdout 与桌面应用直连。
+# 由 codex-cloud-appserver.exe（Windows，C# 启动器）或 codex-cloud-appserver.sh（macOS / Linux）用 python 启动，
+# stdin/stdout 与桌面应用直连。
 
 import os
 import sys
@@ -24,6 +25,8 @@ import time
 import socket
 import threading
 import uuid
+import subprocess
+import platform
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -104,7 +107,22 @@ LOG_PATH = HERE / "cloud-appserver.log"
 # 桌面应用从 initialize 响应的 userAgent 里解析 app-server 版本（/^.+?\/(?<version>\S+)/），
 # 版本必须 >= 0.141.0，这里报成桌面应用内置 codex.exe 0.178.0-alpha.5。
 APP_SERVER_VERSION = os.environ.get("CODEX_CLOUD_APP_SERVER_VERSION", "0.178.0-alpha.5")
-APP_USER_AGENT = "codex_desktop/%s (Windows 10.0.26300; x86_64) xterm-256color (codex_desktop; 26.1212.2500)" % APP_SERVER_VERSION
+if sys.platform == "darwin":
+    _UA_OS = "Macintosh; Intel Mac OS X 10_15_7"
+elif os.name == "nt":
+    _UA_OS = "Windows 10.0.26300"
+else:
+    _UA_OS = "X11; Linux x86_64"
+APP_USER_AGENT = "codex_desktop/%s (%s; x86_64) xterm-256color (codex_desktop; 26.1212.2500)" % (APP_SERVER_VERSION, _UA_OS)
+if sys.platform == "darwin":
+    _PLATFORM_FAMILY = "unix"
+    _PLATFORM_OS = "macos"
+elif os.name == "nt":
+    _PLATFORM_FAMILY = "windows"
+    _PLATFORM_OS = "windows"
+else:
+    _PLATFORM_FAMILY = "unix"
+    _PLATFORM_OS = "linux"
 
 _logf = None
 _log_lock = threading.Lock()
@@ -219,6 +237,29 @@ def detect_proxy():
                 return srv, 80
     except Exception:
         pass
+    if sys.platform == "darwin":
+        try:
+            out = subprocess.check_output(["scutil", "--proxy"], stderr=subprocess.DEVNULL).decode("utf-8", "ignore")
+            if "HTTPSEnable : 1" in out or "HTTPEnable : 1" in out:
+                host = None
+                port = None
+                for line in out.splitlines():
+                    parts = line.strip().split(":", 1)
+                    if len(parts) != 2:
+                        continue
+                    k, v = parts[0].strip(), parts[1].strip()
+                    if k == "HTTPSProxy":
+                        host = v
+                    elif k == "HTTPSPort":
+                        port = v
+                    elif k == "HTTPProxy" and not host:
+                        host = v
+                    elif k == "HTTPPort" and not port:
+                        port = v
+                if host and port and port.isdigit():
+                    return host, int(port)
+        except Exception:
+            pass
     return None
 
 
@@ -451,7 +492,7 @@ class Bridge:
             pass
 
     def wrap_for_cloud(self, path, thread_id=None):
-        """把桌面应用发来的 Windows 路径重新包装成云端 app-server 期望的 POSIX 沙箱路径。"""
+        """把桌面应用发来的本地路径重新包装成云端 app-server 期望的 POSIX 沙箱路径。"""
         if not isinstance(path, str) or not path:
             return path
         if path.startswith("/tmp/codex-cloud-agent-"):
@@ -460,7 +501,7 @@ class Bridge:
         if stored and stored.endswith(path):
             return stored
         if self.cloud_prefix:
-            return self.cloud_prefix + path
+            return self.cloud_prefix + path.lstrip("/")
         return path
 
     def check_auth_reload(self):
@@ -637,8 +678,8 @@ class Bridge:
                 result = {
                     "userAgent": APP_USER_AGENT,
                     "codexHome": str(Path(os.environ.get("USERPROFILE") or str(Path.home())) / ".codex"),
-                    "platformFamily": "windows",
-                    "platformOs": "windows",
+                    "platformFamily": _PLATFORM_FAMILY,
+                    "platformOs": _PLATFORM_OS,
                 }
                 self.send_app({"jsonrpc": "2.0", "id": j.get("id"), "result": result})
                 continue
