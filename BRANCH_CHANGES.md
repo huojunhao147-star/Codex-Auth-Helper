@@ -25,10 +25,14 @@
 | `bridge/codex-cloud-appserver.exe` | 由 `launcher.cs` 编译的启动器（Windows） |
 | `bridge/requirements.txt` | Python 依赖：`websocket-client` |
 | `BRANCH_CHANGES.md` | 本文件，记录分支与改动 |
+| `TUTORIAL.md` | 使用教程：插件与桥接器分开安装，包含 Python 安装、加载扩展、导出 `auth.json`、一键安装桥接器、设置 `CODEX_CLI_PATH`、启动桌面应用及常见问题 |
+| `bridge/install-bridge.bat` | 桥接器一键安装脚本：安装 `websocket-client` 并设置 `CODEX_CLI_PATH` |
 | `LICENSE` | MIT 许可证（保留原作者 TY-DESIGN 的版权声明，并注明本分支修改部分） |
 | `.gitignore` | 忽略 `auth.json`、日志、`__pycache__` 等 |
 
 ## 使用方式
+
+完整步骤见 [TUTORIAL.md](TUTORIAL.md)，简要流程：
 
 1. 安装 Python 依赖：`pip install websocket-client`
 2. Chrome 加载本分支的 `extension` 目录（`chrome://extensions/` → 开发者模式 → 加载未打包的扩展程序）。

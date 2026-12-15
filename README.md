@@ -17,6 +17,10 @@
 
 当前分支在原始「Codex 认证助手」基础上做了如下扩展（详细改动对比见 [BRANCH_CHANGES.md](BRANCH_CHANGES.md)）：
 
+> 📖 **完整使用说明请看：[TUTORIAL.md 使用教程](TUTORIAL.md)**，插件与桥接器分开安装，从安装 Python 到启动桌面应用每一步都有。
+>
+> 📦 也可以在仓库 **Releases** 页面分别下载插件包 `codex-auth-helper-extension-v1.2.0.zip` 和桥接器包 `codex-cloud-bridge-v1.0.0.zip`。
+
 - **扩展自动刷新**：`auth.json` 改为 `conflictAction: "overwrite"` 直接覆盖 `Downloads\auth.json`；新增 `alarms`/`storage` 权限，每 5 分钟检查一次，`access_token` 变化时自动重新导出（`extension/manifest.json`、`extension/background.js`、`extension/popup/popup.js`）。
 - **新增本地桥接器 `bridge/`**：`codex-cloud-appserver.py` 作为 ChatGPT 桌面应用的 stdio app-server 替代，转发到云端 Codex 后端；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端，无需重启应用。
 - **新增文档**：`BRANCH_CHANGES.md`（分支与改动说明）、`LICENSE`、`.gitignore`。
