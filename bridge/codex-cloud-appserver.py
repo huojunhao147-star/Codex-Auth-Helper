@@ -109,15 +109,15 @@ LOG_PATH = HERE / "cloud-appserver.log"
 APP_SERVER_VERSION = os.environ.get("CODEX_CLOUD_APP_SERVER_VERSION", "0.178.0-alpha.5")
 if sys.platform == "darwin":
     _UA_OS = "Macintosh; Intel Mac OS X 10_15_7"
-elif os.name == "nt":
+elif sys.platform == "win32":
     _UA_OS = "Windows 10.0.26300"
 else:
-    _UA_OS = "X11; Linux x86_64"
+    _UA_OS = "X11; Linux"
 APP_USER_AGENT = "codex_desktop/%s (%s; x86_64) xterm-256color (codex_desktop; 26.1212.2500)" % (APP_SERVER_VERSION, _UA_OS)
 if sys.platform == "darwin":
     _PLATFORM_FAMILY = "unix"
     _PLATFORM_OS = "macos"
-elif os.name == "nt":
+elif sys.platform == "win32":
     _PLATFORM_FAMILY = "windows"
     _PLATFORM_OS = "windows"
 else:
