@@ -7,6 +7,10 @@
 
 两部分是分开的：插件可以单独用于导出 `auth.json`；桥接器需要读取插件导出的 `auth.json` 才能工作。
 
+> **一句话说明**：只开 Chrome 挂着插件不会直接出现 Codex 界面——插件只负责把 ChatGPT 网页登录凭证导出为 `auth.json`；还需要安装桥接器，然后通过 ChatGPT 桌面应用（Windows / macOS）或终端 TUI（macOS / Linux）使用 Codex。
+>
+> 首次使用需要在插件里点一次 **生成并保存 auth.json**；之后只要 Chrome 开着并登录 chatgpt.com，插件每 5 分钟自动检查并刷新。Chrome 关闭后 `auth.json` 仍可使用到 token 过期；过期后重新打开 Chrome 登录 chatgpt.com 即可，桥接器会自动热重载，不用重启桌面应用。
+
 ## 支持的系统
 
 | 系统 | Chrome 插件 | 桥接器（桌面应用） | 桥接器（终端 TUI） |
@@ -206,6 +210,7 @@ bridge\codex-cloud.cmd
 # 日常使用
 
 - 平时保持 Chrome 开着并登录 chatgpt.com，插件会自动刷新 `auth.json`。
+- Chrome 关闭时 `auth.json` 仍可使用，直到其中的 token 过期（通常数天）；过期后打开 Chrome 登录 chatgpt.com，插件会自动重新导出。
 - 桥接器运行中每 5 秒检查一次 `Downloads/auth.json`，token 变化会自动热重载并重连云端，**不用重启桌面应用**。
 - 如果某天提示未登录或连接失败：
   1. 打开 Chrome 确认 chatgpt.com 仍是登录状态；

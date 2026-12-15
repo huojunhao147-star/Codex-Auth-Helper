@@ -17,6 +17,8 @@
 >
 > **适用系统：Windows 10 / 11（64 位）、macOS、Linux**（Chrome 插件全平台通用；桥接器 Windows 支持 ChatGPT 桌面应用，macOS 支持桌面应用与 TUI，Linux 使用终端 TUI 模式）；需要 Chrome 与 Python 3.10+。
 
+> **说明**：Chrome 插件只负责导出/刷新 `auth.json`，不会单独产生 Codex 界面；需要配合桥接器使用——Windows / macOS 通过 ChatGPT 桌面应用（或终端 TUI），Linux 通过终端 TUI（`./codex-cloud.sh`）。首次在插件里点一次「生成并保存 auth.json」，之后 Chrome 开着并登录 chatgpt.com 即自动刷新；Chrome 关闭后 `auth.json` 可用到 token 过期，过期后重开 Chrome 即可，桥接器会自动热重载。
+
 当前分支在原始「Codex 认证助手」基础上做了如下扩展（详细改动对比见 [BRANCH_CHANGES.md](BRANCH_CHANGES.md)）：
 
 > 📖 **完整使用说明请看：[TUTORIAL.md 使用教程](TUTORIAL.md)**，插件与桥接器分开安装，从安装 Python 到启动桌面应用每一步都有。
