@@ -26,6 +26,8 @@
 | `bridge/codex-cloud.sh` | macOS / Linux TUI 模式启动脚本（调用 `codex-cloud.py`） |
 | `bridge/install-macos.command` | macOS 一键安装脚本：安装 `websocket-client`，用 `launchctl setenv` + LaunchAgent 设置 `CODEX_CLI_PATH`，并写入 `~/.zshrc` |
 | `bridge/install-linux.sh` | Linux 一键安装脚本：安装 `websocket-client`，写入 `~/.config/environment.d` 与 shell 配置设置 `CODEX_CLI_PATH` |
+| `scripts/build_release.py` | 跨平台构建脚本：生成插件 zip、Windows / macOS / Linux 桥接器 zip 与 Windows 一键安装 exe（Windows 下用 .NET Framework `csc.exe` 重新编译 `codex-cloud-appserver.exe` 与 setup exe） |
+| `.github/workflows/release.yml` | 多系统 CI：`windows-latest` / `macos-latest` / `ubuntu-latest` 矩阵分别做 Python / shell 语法检查并构建对应平台产物；推送 `v*` 标签时自动上传/更新 Release 资产 |
 | `bridge/launcher.cs` | C# stdio 启动器源码（把桌面应用 stdio 转发给 python 脚本） |
 | `bridge/codex-cloud-appserver.exe` | 由 `launcher.cs` 编译的启动器（Windows） |
 | `bridge/requirements.txt` | Python 依赖：`websocket-client` |

@@ -26,6 +26,7 @@
 - **扩展自动刷新**：`auth.json` 改为 `conflictAction: "overwrite"` 直接覆盖 `Downloads\auth.json`；新增 `alarms`/`storage` 权限，每 5 分钟检查一次，`access_token` 变化时自动重新导出（`extension/manifest.json`、`extension/background.js`、`extension/popup/popup.js`）。
 - **新增本地桥接器 `bridge/`**：`codex-cloud-appserver.py` 作为 ChatGPT 桌面应用的 stdio app-server 替代，转发到云端 Codex 后端；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端，无需重启应用。
 - **新增文档**：`BRANCH_CHANGES.md`（分支与改动说明）、`LICENSE`、`.gitignore`。
+- **多系统构建**：`scripts/build_release.py` 可在本地生成全平台发布包；`.github/workflows/release.yml` 在 Windows / macOS / Linux 三个 runner 上并行做语法检查与打包（Windows 用 `csc.exe` 编译启动器与一键安装 exe），推送 `v*` 标签时自动上传 Release 资产。
 
 桥接器使用步骤：
 
