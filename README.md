@@ -1,6 +1,6 @@
 # 🔐 Codex 认证助手 (Codex Auth Helper)
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](./extension/manifest.json)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](./extension/manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome_Extension-Manifest_V3-orange.svg)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Local Only](https://img.shields.io/badge/Security-100%25_Local-green.svg)](#-安全与隐私承诺)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
@@ -8,6 +8,27 @@
 **Codex 认证助手** 是一款专为 Codex 开发者设计的安全、轻量、高颜值的凭证管理与本地配置备份辅助 Chrome 扩展程序。
 
 通过高度安全的本地沙盒机制，本插件能够帮助您一键将 ChatGPT 登录会话凭证快速安全地导出，并自动转换为符合 Codex 运行规范的 `auth.json` 配置文件。
+
+---
+
+## 🌿 分支 `feat/codex-cloud-bridge`
+
+> 本分支基于原作者 **TY-DESIGN** 的 [Codex-Auth-Helper](https://github.com/zhishile/codex-auth-helper)（MIT License，Copyright (c) 2026 TY-DESIGN）二次开发，原版权声明已保留在 [LICENSE](LICENSE) 中。
+
+当前分支在原始「Codex 认证助手」基础上做了如下扩展（详细改动对比见 [BRANCH_CHANGES.md](BRANCH_CHANGES.md)）：
+
+- **扩展自动刷新**：`auth.json` 改为 `conflictAction: "overwrite"` 直接覆盖 `Downloads\auth.json`；新增 `alarms`/`storage` 权限，每 5 分钟检查一次，`access_token` 变化时自动重新导出（`extension/manifest.json`、`extension/background.js`、`extension/popup/popup.js`）。
+- **新增本地桥接器 `bridge/`**：`codex-cloud-appserver.py` 作为 ChatGPT 桌面应用的 stdio app-server 替代，转发到云端 Codex 后端；运行中每 5 秒检查 `Downloads\auth.json`，token 变化自动热重载并重连云端，无需重启应用。
+- **新增文档**：`BRANCH_CHANGES.md`（分支与改动说明）、`LICENSE`、`.gitignore`。
+
+桥接器使用步骤：
+
+```powershell
+pip install websocket-client
+setx CODEX_CLI_PATH "<仓库路径>\bridge\codex-cloud-appserver.exe"
+```
+
+然后在 Chrome 加载本分支的 `extension` 目录并登录 `chatgpt.com`，再启动 ChatGPT 桌面应用即可。
 
 ---
 
@@ -45,11 +66,11 @@
 > 您的身份凭证与 Session 属于极度敏感的用户隐私，**绝对不能泄露或上传到任何服务器**！
 
 - **零敏感数据收集**：本插件绝不收集、上传或转发任何个人隐私及凭证。
-- **最小化权限声明**：仅声明 `downloads`（保存文件）与 `https://chatgpt.com/`（安全读取本地会话），杜绝冗余危险行为。
+- **最小化权限声明**：仅声明 `downloads`（保存文件）、`alarms`/`storage`（定时检查与状态记录）与 `https://chatgpt.com/`（安全读取本地会话），杜绝冗余危险行为。
 - **彻底的代码闭环**：您可以随时通过浏览器开发者工具 (F12) 检查 `background.js` 和 `popup.js`。没有引入任何外部不可控 CDN 第三方库，所有静态资源均本地打包。
 
 ---
 
 ## 📜 许可证
 
-本项目基于 [MIT License](LICENSE) 开源，允许任何个人或团队进行自由修改与二次分发，但请务必保留原作者署名及开源协议声明。
+本项目基于 [MIT License](LICENSE) 开源，原作者为 **TY-DESIGN**（[zhishile/codex-auth-helper](https://github.com/zhishile/codex-auth-helper)），允许任何个人或团队进行自由修改与二次分发，但请务必保留原作者署名及开源协议声明。
